@@ -1,6 +1,6 @@
 include(CMakeFindDependencyMacro)
 find_dependency(ZLIB)
-if(@GZRANGE_LIBDEFLATE_CRC@)
+if(@GZJUMP_LIBDEFLATE_CRC@)
     find_dependency(libdeflate CONFIG)
 endif()
-include("${CMAKE_CURRENT_LIST_DIR}/gzrangeTargets.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/gzjumpTargets.cmake")

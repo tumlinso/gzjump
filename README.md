@@ -1,4 +1,4 @@
-# gzrange
+# gzjump
 
 Read byte ranges in an ordinary gzip file without recompressing it.
 Build a small index while you read the file once. Later reads resume
@@ -9,19 +9,19 @@ Supports one gzip member per file.
 
 ## Index while reading
 
-[Scan](include/gzrange/scan.hh) borrows a seekable descriptor. Its callback
-receives a temporary [Checkpoint](include/gzrange/checkpoint.hh). Copy each
+[Scan](include/gzjump/scan.hh) borrows a seekable descriptor. Its callback
+receives a temporary [Checkpoint](include/gzjump/checkpoint.hh). Copy each
 point you want to keep. This example uses a fixed capacity and stops if full.
 
 ```cpp
-#include <gzrange/scan.hh>
+#include <gzjump/scan.hh>
 
 struct Index {
-    gzrange::Checkpoint *points;
+    gzjump::Checkpoint *points;
     size_t capacity, count = 0;
 };
 
-bool save(void *context, const gzrange::Checkpoint &point) noexcept {
+bool save(void *context, const gzjump::Checkpoint &point) noexcept {
     auto &index = *static_cast<Index *>(context);
     if (index.count == index.capacity) return false;
     index.points[index.count++] = point;
@@ -30,7 +30,7 @@ bool save(void *context, const gzrange::Checkpoint &point) noexcept {
 
 bool build(int fd, Index &index) {
     index.count = 0;
-    gzrange::Scan scan;
+    gzjump::Scan scan;
     if (!scan.initialize(fd, 16u << 20, save, &index)) return false;
     unsigned char buffer[65536];
     size_t n;
@@ -52,12 +52,12 @@ second member fail validation. Discard an index if its scan fails.
 ## Read a range
 
 ```cpp
-#include <gzrange/cursor.hh>
+#include <gzjump/cursor.hh>
 
 bool fetch(int fd, const Index &index, uint64_t offset, void *out, size_t count) {
-    const auto *point = gzrange::preceding(index.points,index.count,offset);
-    gzrange::Cursor cursor;
-    unsigned char scratch[gzrange::io_bytes];
+    const auto *point = gzjump::preceding(index.points,index.count,offset);
+    gzjump::Cursor cursor;
+    unsigned char scratch[gzjump::io_bytes];
     return point && cursor.initialize(fd,scratch,sizeof(scratch)) &&
            cursor.read_at(*point,offset,out,count);
 }
@@ -87,8 +87,8 @@ printf '0123456789abcdef0123456789abcdef0123456789abcdef' | gzip -c > example.gz
 ./read_range example.gz
 ```
 
-With CMake 3.21 or newer, use `add_subdirectory(gzrange)` or install and
-use `find_package(gzrange CONFIG REQUIRED)`. Link `gzrange::gzrange`.
+With CMake 3.21 or newer, use `add_subdirectory(gzjump)` or install and
+use `find_package(gzjump CONFIG REQUIRED)`. Link `gzjump::gzjump`.
 
 ```sh
 cmake -S . -B build
@@ -98,8 +98,8 @@ cmake --install build --prefix "$PWD/build/site"
 ```
 
 For optional libdeflate payload checksums, configure with
-`-DGZRANGE_LIBDEFLATE_CRC=ON`. Direct compiler users can define
-`GZRANGE_LIBDEFLATE_CRC` and link `-ldeflate` alongside `-lz`. Use the
+`-DGZJUMP_LIBDEFLATE_CRC=ON`. Direct compiler users can define
+`GZJUMP_LIBDEFLATE_CRC` and link `-ldeflate` alongside `-lz`. Use the
 same setting in all translation units of a program.
 
 Adapted from CellShard revision `9f0a57f`. [Apache License 2.0](LICENSE).

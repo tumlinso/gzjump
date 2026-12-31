@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
-// Adapted from CellShard (9f0a57f) for gzrange.
-#include <gzrange/scan.hh>
-#include <gzrange/cursor.hh>
+// Adapted from CellShard (9f0a57f) for gzjump.
+#include <gzjump/scan.hh>
+#include <gzjump/cursor.hh>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <random>
 #include <vector>
 
-using namespace gzrange;
+using namespace gzjump;
 using Bytes = std::vector<unsigned char>;
 using Points = std::vector<Checkpoint>;
 

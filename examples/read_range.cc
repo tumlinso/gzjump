@@ -1,15 +1,15 @@
-#include <gzrange/scan.hh>
-#include <gzrange/cursor.hh>
+#include <gzjump/scan.hh>
+#include <gzjump/cursor.hh>
 #include <cstdio>
 #include <fcntl.h>
 
 // Keep only the last checkpoint preceding the requested decoded offset.
 struct Request {
     uint64_t offset;
-    gzrange::Checkpoint point{};
+    gzjump::Checkpoint point{};
 };
 
-bool remember(void *context, const gzrange::Checkpoint &point) noexcept {
+bool remember(void *context, const gzjump::Checkpoint &point) noexcept {
     auto &request = *static_cast<Request *>(context);
     if (point.decoded <= request.offset) request.point = point;
     return true;
@@ -18,16 +18,16 @@ bool remember(void *context, const gzrange::Checkpoint &point) noexcept {
 bool extract(int fd, uint64_t offset, void *out, size_t size) {
     Request request{offset};
     {
-        gzrange::Scan scan;
+        gzjump::Scan scan;
         if (!scan.initialize(fd, 1u << 20, remember, &request)) return false;
         size_t got;
         do {
-            if (!scan.read(nullptr, gzrange::io_bytes, got)) return false;
+            if (!scan.read(nullptr, gzjump::io_bytes, got)) return false;
         } while (got);
         if (!scan.finish()) return false;
     }
-    gzrange::Cursor cursor;
-    unsigned char scratch[gzrange::io_bytes];
+    gzjump::Cursor cursor;
+    unsigned char scratch[gzjump::io_bytes];
     return cursor.initialize(fd,scratch,sizeof(scratch)) &&
            cursor.read_at(request.point,offset,out,size);
 }

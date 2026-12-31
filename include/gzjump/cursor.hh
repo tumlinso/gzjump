@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// Adapted from CellShard (9f0a57f) for gzrange.
+// Adapted from CellShard (9f0a57f) for gzjump.
 #pragma once
 
-#include <gzrange/checkpoint.hh>
+#include <gzjump/checkpoint.hh>
 
-namespace gzrange {
+namespace gzjump {
 
 // Random access from a published checkpoint in an unchanged file. A cursor
 // may run while the scan continues. Only the scan checks the member trailer.
@@ -113,4 +113,4 @@ inline bool Cursor::read_at(const Checkpoint &point, uint64_t offset,
     return started_;
 }
 
-} // namespace gzrange
+} // namespace gzjump

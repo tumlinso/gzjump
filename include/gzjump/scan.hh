@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-// Adapted from CellShard (9f0a57f) for gzrange.
+// Adapted from CellShard (9f0a57f) for gzjump.
 #pragma once
 
-#include <gzrange/checkpoint.hh>
-#if defined(GZRANGE_LIBDEFLATE_CRC)
+#include <gzjump/checkpoint.hh>
+#if defined(GZJUMP_LIBDEFLATE_CRC)
 #include <libdeflate.h>
 #endif
 
-namespace gzrange {
+namespace gzjump {
 
 // The point is valid during the callback only. Returning false aborts the scan.
 using Emit = bool (*)(void*, const Checkpoint&) noexcept;
@@ -82,7 +82,7 @@ inline bool Scan::rewind(int fd) noexcept {
 }
 
 inline bool Scan::verify_end() noexcept {
-#if defined(GZRANGE_LIBDEFLATE_CRC)
+#if defined(GZJUMP_LIBDEFLATE_CRC)
     // Raw inflation leaves the little-endian CRC32 and ISIZE in the input.
     // Either word can straddle refills. ISIZE is modulo 2^32.
     uint32_t trailer[2]{};
@@ -108,7 +108,7 @@ inline bool Scan::decode(unsigned char *out, uInt capacity, size_t &produced) no
         if (status != Z_OK && status != Z_STREAM_END) return false;
         produced = capacity - stream_.avail_out;
         stats_.decoded_bytes += produced;
-#if defined(GZRANGE_LIBDEFLATE_CRC)
+#if defined(GZJUMP_LIBDEFLATE_CRC)
         if (produced) crc_ = libdeflate_crc32(crc_, out, produced);
 #endif
 
@@ -123,7 +123,7 @@ inline bool Scan::decode(unsigned char *out, uInt capacity, size_t &produced) no
             point.bits = uint32_t(stream_.data_type & 7);
             point.history_size = uint32_t(history_size);
             if (!emit_(context_, point)) return false;
-#if defined(GZRANGE_LIBDEFLATE_CRC)
+#if defined(GZJUMP_LIBDEFLATE_CRC)
             // Z_BLOCK stops after zlib validates the entire gzip header, including
             // optional fields and FHCRC. Switch at this byte-aligned boundary so
             // only libdeflate computes the payload checksum.
@@ -180,4 +180,4 @@ inline bool Scan::finish() noexcept {
     return false;
 }
 
-} // namespace gzrange
+} // namespace gzjump

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Adapted from CellShard (9f0a57f) for gzrange.
+// Adapted from CellShard (9f0a57f) for gzjump.
 #pragma once
 
 #include <errno.h>
@@ -9,7 +9,7 @@
 #include <unistd.h>
 #include <zlib.h>
 
-namespace gzrange {
+namespace gzjump {
 
 inline constexpr uint32_t history_bytes = 32768;
 inline constexpr size_t io_bytes = 256*1024;
@@ -66,4 +66,4 @@ inline bool refill(z_stream &stream, int fd, uint64_t &end, unsigned char *input
 
 } // namespace detail
 
-} // namespace gzrange
+} // namespace gzjump
